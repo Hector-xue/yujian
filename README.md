@@ -7,8 +7,8 @@
 **下次发薪前，今天还能花多少？** 余见把日常开支、还款日和储蓄目标放进一本本地账本。用中文说出一笔消费，核对草稿，再看这笔钱会怎样影响接下来的预算。免注册、无广告，AI 与自建同步均可选，代码按 [AGPL-3.0](LICENSE) 开源。
 
 <p align="center">
-  <img src="docs/demo/home.webp" width="39%" alt="12 月示例账本，首页按发薪日计算今天还能花多少">
-  <img src="docs/demo/chat.webp" width="39%" alt="午饭 28 元待确认，本月餐饮 7 笔 699.50 元">
+  <img src="docs/demo/home.webp" width="302" alt="12 月示例账本，首页按发薪日计算今天还能花多少">
+  <img src="docs/demo/chat.webp" width="302" alt="午饭 28 元待确认，本月餐饮 7 笔 699.50 元">
 </p>
 
 *网页发行版实拍，用的是内置示例账本。点开图片可查看原图。*

@@ -7,8 +7,8 @@
 **How much can I spend today and still make it to payday?** Keep expenses, due dates and savings goals in a local ledger. Describe a purchase in Chinese, review the draft and see how it fits your budget. No account or ads. AI and self-hosted sync are optional. [AGPL-3.0](LICENSE).
 
 <p align="center">
-  <img src="docs/demo/home.webp" width="39%" alt="December demo ledger with an estimate of daily spending money until payday">
-  <img src="docs/demo/chat.webp" width="39%" alt="Lunch draft for ¥28 and seven recorded food purchases totaling ¥699.50">
+  <img src="docs/demo/home.webp" width="302" alt="December demo ledger with an estimate of daily spending money until payday">
+  <img src="docs/demo/chat.webp" width="302" alt="Lunch draft for ¥28 and seven recorded food purchases totaling ¥699.50">
 </p>
 
 *Captured in the web release with the built-in sample ledger. Open either image for full size.*
