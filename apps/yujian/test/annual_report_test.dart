@@ -72,8 +72,9 @@ void main() {
     expect(app.netLog.length, 0);
   });
 
-  test('年报使用现有模型和隐私设置，只有主动点写才有请求，消息只含摘要', () async {
+  testWidgets('年报使用现有模型和隐私设置，只有主动点写才有请求，消息只含摘要', (tester) async {
     await app.saveSettings(const Settings(baseUrl: 'https://model.example/v1', model: 'x'));
+    await tester.pump();
     expect((app.annualProvider as MeteredProvider).purpose, 'annual_report');
     app.ledger.createCategory(id: 'private', name: '自定义分类甲', kind: CategoryKind.expense);
     entry(1, 12345678, category: 'salary');
@@ -98,9 +99,12 @@ void main() {
     expect(r.plainText, contains('¥123456.78'));
     expect(app.annualReports(2026)['CNY']!.letter, letter);
     await app.setOfflineMode(true);
+    await tester.pump();
     expect(app.annualProvider, isNull);
     expect(app.annualReports(2026)['CNY']!.hasAiLetter, isFalse);
     await app.saveSettings(app.settings.copyWith(offlineMode: false, localOnly: true));
+    // 保存设置会排入财富、成就重算的微任务，等它们读完测试库再由 tearDown 关库。
+    await tester.pump();
     expect(app.annualProvider, isNull);
   });
 

@@ -44,7 +44,7 @@ class AnnualReport extends ChangeNotifier {
   String get highlight {
     final m = bestMonth;
     final peak = busiestMonth;
-    if (m != null) return '$m 月结余最多，留下了 ${money(stats.buckets[m - 1].balance)}。';
+    if (m != null) return '$m 月账面结余最多，共 ${money(stats.buckets[m - 1].balance)}。';
     if (peak != null) return '$peak 月支出最多，共 ${money(stats.buckets[peak - 1].expense)}。';
     return '有收支的 ${months.length} 个月里，$positiveMonths 个月有结余。';
   }
@@ -67,6 +67,9 @@ class AnnualReport extends ChangeNotifier {
     '宠物': '照顾小生命的日常，也在这里留下了印记。愿那些相伴的时光，常常给你带来快乐。',
     '娱乐': '忙碌之外，给喜欢的事留一点时间，也值得记下来。愿你常有尽兴的时候。',
     '人情': '人和人之间的牵挂，很难用一笔钱说清。愿你在惦记别人的时候，也有人惦记你。',
+    '购物': '再看这些记录，也许有件东西你今天还在用。愿你买回家的喜欢，隔了很久也依然喜欢。',
+    '日用': '生活常常就藏在这些不起眼的日用品里。愿你把琐碎的事情安顿好，也给自己留一点闲。',
+    '通讯': '有些话，隔得再远也能听见。愿你常常接到想念的人的电话。',
   };
 
   String get localLetter {
@@ -93,8 +96,8 @@ class AnnualReport extends ChangeNotifier {
     } else if (t.expense == 0) {
       middle = '账本里有 ${money(t.income)} 的收入，净支出为零。留在纸上的只是生活的一部分，慢慢记就好。';
     } else {
-      final lead = months.length == 1 ? '这个月' : '有 $positiveMonths 个月收入多过支出';
-      middle = '$lead，合计结余 ${money(t.balance)}。看着这些一点点留下来的余量，你有没有想起某个一直想实现的小愿望？';
+      final lead = months.length == 1 ? '这个月' : '有 $positiveMonths 个月收入多过支出，合计';
+      middle = '$lead结余 ${money(t.balance)}。看着这些一点点留下来的余量，你有没有想起某个一直想实现的小愿望？';
     }
 
     final category = top;
@@ -103,6 +106,14 @@ class AnnualReport extends ChangeNotifier {
         ? '愿接下来的日子里，你有时间做喜欢的事，也有心情好好休息。'
         : '支出最多的一类是「${category.label}」，共 ${money(category.valueMinor)}。${moment ?? '愿每一笔为生活付出的钱，都能换来一点实在的安心或欢喜。'}';
     return '$intro\n\n$middle\n\n$closing';
+  }
+
+  String _monthNote(int m) {
+    final b = stats.buckets[m - 1];
+    if (b.expense < 0) return '$m 月净退款';
+    if (b.income == 0) return '$m 月未记收入';
+    if (b.balance > 0) return '$m 月有结余';
+    return b.balance == 0 ? '$m 月收支相抵' : '$m 月支出较多';
   }
 
   /// 只提供方向、月份、笔数和内置分类。金额、分类原文、描述和模型记忆均不拼进请求。
@@ -114,7 +125,9 @@ class AnnualReport extends ChangeNotifier {
     final t = total;
     return [
       '$year 年，$period，$coverage。仅代表已记收支，空白月份情况未知。',
-      '有记录的月份为${months.join('、')}月。其中 $positiveMonths 个月收入多于净支出。',
+      '有记录的月份为${months.join('、')}月。其中 $positiveMonths 个月有账面结余。',
+      if (months.length > 1)
+        '逐月情况（只用来了解起伏）为${months.map(_monthNote).join('、')}。',
       if (t.income == 0) '未记收入，不能判断真实盈亏。',
       if (t.expense < 0) '退款超过支出，不能把退款当收入或储蓄。',
       if (t.expense == 0) '净支出为零。',
@@ -149,11 +162,12 @@ class AnnualReport extends ChangeNotifier {
       );
       final text = result.text.replaceAll(RegExp(r'<think>.*?</think>', dotAll: true), '').trim();
       if (text.length < 24 || text.length > 900 || RegExp(r'[¥￥$%％]|[0-9零〇一二三四五六七八九十百千万亿两]\s*[元块万亿]|<think>').hasMatch(text)) {
-        throw const FormatException('AI 的回信不完整或含有未经核对的数字，请重试。');
+        error = friendlyError(const FormatException('AI 的回信不完整或含有未经核对的数字，请重试。'));
+        return;
       }
       _aiLetter = text;
-    } catch (e) {
-      error = friendlyError(e is FormatException ? e : const FormatException('这次没能写完，原报告已保留。请检查模型连接后重试。'));
+    } catch (_) {
+      error = friendlyError(const FormatException('这次没能写完，原报告已保留。请检查模型连接后重试。'));
     } finally {
       writing = false;
       notifyListeners();
