@@ -4,9 +4,15 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      linux_tag:
+        description: '只重建已有版本的 Linux 包，留空则按原方式构建全部平台'
+        type: string
+        required: false
 jobs:
   desktop-linux:
-    runs-on: ubuntu-latest
+    # 26.04 的 Clang 无法按现有严格警告设置编译存储插件自带的 json.hpp。
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     defaults:
@@ -14,6 +20,13 @@ jobs:
         working-directory: apps/yujian
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.linux_tag && format('refs/tags/{0}', inputs.linux_tag) || github.ref }}
+          persist-credentials: false
+      - if: inputs.linux_tag
+        env:
+          TAG: ${{ inputs.linux_tag }}
+        run: ../../scripts/check_version.sh "$TAG"
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -26,18 +39,28 @@ jobs:
         working-directory: packages/mcp_server
         run: dart pub get && dart build cli --target bin/yujian_mcp.dart -o build/mcp
       - name: package
+        env:
+          TAG: ${{ inputs.linux_tag || github.ref_name }}
         run: |
-          ver=${GITHUB_REF_NAME#v}
+          ver=${TAG#v}
           (cd build/linux/x64/release/bundle && tar czf "../../../../../yujian-${ver}-linux-x64.tar.gz" .)
           (cd ../../packages/mcp_server/build/mcp/bundle && tar czf "$GITHUB_WORKSPACE/apps/yujian/yujian-mcp-${ver}-linux-x64.tar.gz" .)
+      - uses: actions/upload-artifact@v4
+        if: inputs.linux_tag
+        with:
+          name: linux
+          path: apps/yujian/yujian-*-linux-x64.tar.gz
+          if-no-files-found: error
+          retention-days: 3
       - uses: softprops/action-gh-release@v2
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/') && !inputs.linux_tag
         with:
           files: |
             apps/yujian/yujian-*-linux-x64.tar.gz
             apps/yujian/yujian-mcp-*-linux-x64.tar.gz
 
   desktop-windows:
+    if: ${{ !inputs.linux_tag }}
     runs-on: windows-latest
     permissions:
       contents: write
@@ -72,6 +95,7 @@ jobs:
             apps/yujian/yujian-mcp-*-windows-x64.zip
 
   build:
+    if: ${{ !inputs.linux_tag }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
