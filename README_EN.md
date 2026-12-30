@@ -44,7 +44,7 @@ Open 更多 → 隐私 (More → Privacy) for the [in-app disclosure](apps/yujia
 
 ## Develop and integrate
 
-Start at the repository root. The Dart packages declare SDK ^3.6.0. Use a current stable Dart SDK and SQLite development libraries. The Flutter app requires Dart ^3.13.0 per [pubspec.yaml](apps/yujian/pubspec.yaml).
+Start at the repository root. The Dart packages declare SDK ^3.6.0. Use a current stable Dart SDK and SQLite development libraries. App checks and releases use Flutter 3.47.7. The app requires Dart ^3.13.0 per [pubspec.yaml](apps/yujian/pubspec.yaml).
 
 ```bash
 bash scripts/check.sh

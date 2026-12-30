@@ -44,7 +44,7 @@
 
 ## 开发与接入
 
-从仓库根目录开始。纯 Dart 包声明 SDK ^3.6.0，建议用当前稳定版和 SQLite 开发库。Flutter 应用要求 Dart ^3.13.0，见 [pubspec.yaml](apps/yujian/pubspec.yaml)。
+从仓库根目录开始。纯 Dart 包声明 SDK ^3.6.0，建议用当前稳定版和 SQLite 开发库。应用检查和发行使用 Flutter 3.47.7，应用要求 Dart ^3.13.0，见 [pubspec.yaml](apps/yujian/pubspec.yaml)。
 
 ```bash
 bash scripts/check.sh
