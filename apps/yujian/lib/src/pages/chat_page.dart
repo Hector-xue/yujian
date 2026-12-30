@@ -1157,6 +1157,7 @@ class _ChatPageState extends State<ChatPage> {
               tile('calendar', Icons.calendar_month_outlined, '日历'),
               tile('budgets', Icons.savings_outlined, '预算'),
               tile('speak', _speak ? Icons.volume_up : Icons.volume_off_outlined, _speak ? '朗读：开' : '朗读：关', on: _speak),
+              tile('annual', Icons.auto_stories_outlined, '年度总结'),
             ],
           ),
         );
@@ -1173,6 +1174,8 @@ class _ChatPageState extends State<ChatPage> {
         _toggleSetupMode();
       case 'stats':
         await nav.push(MaterialPageRoute<void>(builder: (_) => const StatsPage()));
+      case 'annual':
+        await nav.push(MaterialPageRoute<void>(builder: (_) => const StatsPage(annual: true)));
       case 'calendar':
         await nav.push(MaterialPageRoute<void>(builder: (_) => const CalendarPage()));
       case 'budgets':

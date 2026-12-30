@@ -1,6 +1,6 @@
 [![余见 Yujian](docs/brand/cover.webp)](https://yujian.ivyea.com/)
 
-简体中文 · [English](README_EN.md)　 [下载 v0.9.33](https://github.com/Hector-xue/yujian/releases/tag/v0.9.33) · [看 22 秒实录](https://yujian.ivyea.com/#preview) · [更新日志](CHANGELOG.md)
+简体中文 · [English](README_EN.md)　 [下载 v0.9.34](https://github.com/Hector-xue/yujian/releases/tag/v0.9.34) · [看 22 秒实录](https://yujian.ivyea.com/#preview) · [更新日志](CHANGELOG.md)
 
 # 余见 Yujian
 
@@ -15,12 +15,18 @@
 
 ## 从一顿午饭开始
 
-1. **选安装包。** [Android arm64](https://github.com/Hector-xue/yujian/releases/download/v0.9.33/yujian-0.9.33-android-arm64.apk) 适合大多数新手机。[全部下载](https://github.com/Hector-xue/yujian/releases/tag/v0.9.33)还提供 Android arm32、Windows x64 ZIP、Linux x64 压缩包和 Web ZIP。网页版需把解压目录放在静态 Web 服务上，账本保存在浏览器中。首次打开需要联网加载 Flutter CanvasKit 和字体，受限网络可能导致空白页或文字缺失。
+1. **选安装包。** [Android arm64](https://github.com/Hector-xue/yujian/releases/download/v0.9.34/yujian-0.9.34-android-arm64.apk) 适合大多数新手机。[全部下载](https://github.com/Hector-xue/yujian/releases/tag/v0.9.34)还提供 Android arm32、Windows x64 ZIP、Linux x64 压缩包和 Web ZIP。网页版需把解压目录放在静态 Web 服务上，账本保存在浏览器中。首次打开需要联网加载 Flutter CanvasKit 和字体，受限网络可能导致空白页或文字缺失。
 2. **在「对话」输入**「午饭花了28元，微信付的」。图中本机规则识别出餐饮支出，微信支付。先看金额、日期和账户，确认后才计入流水。忽略草稿就不会记这笔。
 3. **接着问**「这个月餐饮花了多少」。图里午饭还没确认，账本只统计已记的 7 笔，共 699.50 元。查询按记录汇总，可以回到流水核对。
 4. **安排下次发薪前的开销。** 填好发薪日、预算和到期账单，首页就能估算每天的余量。[目标页](docs/demo/goals.webp)可以为换手机或旅行预留一笔钱。默认只从可花额度里划出，指定了储蓄账户也需要自己转账。
 
 「还了白条 1000」是一笔交易，「欠白条 5000，每月 15 号还 1000」是登记负债。建档时缺少的信息会继续问，确认后才建。信用卡账单、还款计划和资产体检按录入的条款和日期估算，请与实际账单核对。称号、周任务和成就跟随真实记录变化。
+
+## 写给这一年的你
+
+在「更多」或「对话 → ＋」点**年度总结**，左右滑动看往年。今年统计到今天，点月份可以回看月度统计。报告按币种分别展示，退款在到账月份抵扣支出，转账和余额调整不计入。点「复制报告」可带走年度信、收支和分类金额。
+
+没配模型也有一封根据账本写成的信。只有主动点「用 AI 写年度报告」或重写时，才会向已配置的主模型发送月份、笔数、收支变化和主要支出的内置分类。金额、账户、商户、备注、自定义分类名和交易明细都留在本机。AI 撰写的文字只保留在本次运行的内存里，账本变动后按新记录重新生成本机版。
 
 ## 哪些事可以自动做
 
@@ -38,7 +44,7 @@
 
 ## 开发与接入
 
-从仓库根目录开始。纯 Dart 包声明 SDK ^3.6.0，建议用当前稳定版和 SQLite 开发库。Flutter 应用要求 Dart ^3.13.0，见 [pubspec.yaml](apps/yujian/pubspec.yaml)。
+从仓库根目录开始。纯 Dart 包声明 SDK ^3.6.0，建议用当前稳定版和 SQLite 开发库。应用检查和发行使用 Flutter 3.47.7，应用要求 Dart ^3.13.0，见 [pubspec.yaml](apps/yujian/pubspec.yaml)。
 
 ```bash
 bash scripts/check.sh

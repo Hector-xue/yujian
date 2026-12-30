@@ -102,6 +102,7 @@ class MorePage extends StatelessWidget {
           ]),
           group('记账', [
             item(Icons.bar_chart_outlined, '月度统计', onTap: () => go(const StatsPage())),
+            item(Icons.auto_stories_outlined, '年度总结', onTap: () => go(const StatsPage(annual: true))),
             item(Icons.calendar_month_outlined, '日历', onTap: () => go(const CalendarPage())),
             item(Icons.savings_outlined, '预算', onTap: () => go(const BudgetsPage())),
             item(Icons.event_repeat_outlined, '周期账单', onTap: () => go(const RecurringPage())),

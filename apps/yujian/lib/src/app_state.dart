@@ -12,6 +12,7 @@ import 'package:query_dsl/query_dsl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sync_client/sync_client.dart';
 
+import 'annual_report.dart';
 import 'companion/companion_memory.dart';
 import 'db/db_file.dart';
 import 'game/game_layer.dart';
@@ -67,6 +68,7 @@ class AppState extends ChangeNotifier {
   late final GameLayer game = GameLayer(this);
   /// 周任务生成 / 月度复盘润色用的模型（出网记录标 tasks）；null = 没模型或纯本地模式。
   ChatProvider? taskProvider;
+  ChatProvider? annualProvider;
 
   /// 桌面小部件出口；测试与非 Android 传 null，就没有那个定时器。
   final HomeWidgetBridge? homeWidget;
@@ -308,6 +310,8 @@ class AppState extends ChangeNotifier {
     final cp = tagged('companion');
     companion = cp == null ? null : CompanionReplier(persona, cp);
     taskProvider = tagged('tasks');
+    annualProvider = tagged('annual_report');
+    _memo.removeWhere((key, _) => key.startsWith('annual:'));
     final userTemplates = <NotificationTemplate>[];
     for (final t in settings.userTemplates) {
       try {
@@ -1065,6 +1069,14 @@ class AppState extends ChangeNotifier {
   // 首页 / 负债页每次重建都要的派生数据（信用卡状态、异常、负债合计）按「数据版本号 + 今天」缓存：
   // 底栏几页常驻，任何一次 notify 都会让它们一起重建，账记多了每次都重算就是一下卡顿；数据没变就直接用上次的
   final Map<String, (int, String, Object)> _memo = {};
+
+  /// 年报只留在内存里。切换月份回来仍能读原信，账本、日期或设置变动后重新生成本机版。
+  Map<String, AnnualReport> annualReports(int year) => _cached('annual:$year', () {
+    final today = ledger.now().toLocal();
+    return engine.periodStats(year: year).map((currency, stats) =>
+        MapEntry(currency, AnnualReport(year, today, currency, stats)));
+  });
+
   T _cached<T extends Object>(String key, T Function() compute) {
     final rev = ledger.revision;
     final today = _today();

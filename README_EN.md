@@ -1,6 +1,6 @@
 [![Yujian](docs/brand/cover.webp)](https://yujian.ivyea.com/?lang=en)
 
-[简体中文](README.md) · English　 [Download v0.9.33](https://github.com/Hector-xue/yujian/releases/tag/v0.9.33) · [22-second walkthrough](https://yujian.ivyea.com/?lang=en#preview) · [Changelog](CHANGELOG.md)
+[简体中文](README.md) · English　 [Download v0.9.34](https://github.com/Hector-xue/yujian/releases/tag/v0.9.34) · [22-second walkthrough](https://yujian.ivyea.com/?lang=en#preview) · [Changelog](CHANGELOG.md)
 
 # Yujian 余见
 
@@ -15,12 +15,18 @@
 
 ## Follow one lunch payment
 
-1. **Pick a build.** Most recent Android phones can use the [arm64 APK](https://github.com/Hector-xue/yujian/releases/download/v0.9.33/yujian-0.9.33-android-arm64.apk). [All downloads](https://github.com/Hector-xue/yujian/releases/tag/v0.9.33) include Android arm32, Windows x64 ZIP, Linux x64 tarball and a Web ZIP. Serve the extracted web files from a static web server. That ledger lives in browser storage. The first load needs network access for Flutter CanvasKit and fonts. Blocked requests can lead to a blank page or missing text.
+1. **Pick a build.** Most recent Android phones can use the [arm64 APK](https://github.com/Hector-xue/yujian/releases/download/v0.9.34/yujian-0.9.34-android-arm64.apk). [All downloads](https://github.com/Hector-xue/yujian/releases/tag/v0.9.34) include Android arm32, Windows x64 ZIP, Linux x64 tarball and a Web ZIP. Serve the extracted web files from a static web server. That ledger lives in browser storage. The first load needs network access for Flutter CanvasKit and fonts. Blocked requests can lead to a blank page or missing text.
 2. **In 对话 (Chat), enter** `午饭花了28元，微信付的` (“Lunch cost ¥28, paid with WeChat”). Local rules identify a food expense. Check the amount, date and account. Confirm the draft to post it or dismiss it.
 3. **Ask** `这个月餐饮花了多少` (“How much have I spent on food this month?”). In the screenshot, lunch is still pending. The total of ¥699.50 comes from seven posted transactions. Check the underlying entries to reconcile it.
 4. **Plan for payday.** Enter your pay schedule, budget and bills to estimate daily spending money. [Goals](docs/demo/goals.webp) let you reserve money for a phone or a trip. By default this changes your spending allowance. If you choose a savings account, make the transfer yourself.
 
 Repaying ¥1,000 creates a transaction. Declaring a ¥5,000 debt with monthly payments of ¥1,000 on the 15th creates a different draft. Yujian asks for missing details before you confirm the account. Check estimated card bills, repayment plans and financial summaries against your actual statements. Titles, weekly tasks and achievements reflect your records.
+
+## Your year in Yujian
+
+Choose **年度总结** (Year in review) in 更多 (More) or Chat → ＋. Swipe between years and tap a month for its details. The current year runs through today. Totals are separated by currency. Refunds reduce spending in the month received. Transfers and balance adjustments are excluded. 复制报告 copies the letter, monthly totals and category amounts.
+
+The letter works offline with built-in templates. Only tapping 用 AI 写年度报告 or requesting a rewrite sends the configured model a summary of recorded months, entry counts, spending patterns and leading built-in expense categories. This request excludes amounts, accounts, merchants, notes, custom category names and individual entries. The AI letter stays in memory for this session. Ledger changes refresh the local report.
 
 ## What can run automatically?
 
@@ -38,7 +44,7 @@ Open 更多 → 隐私 (More → Privacy) for the [in-app disclosure](apps/yujia
 
 ## Develop and integrate
 
-Start at the repository root. The Dart packages declare SDK ^3.6.0. Use a current stable Dart SDK and SQLite development libraries. The Flutter app requires Dart ^3.13.0 per [pubspec.yaml](apps/yujian/pubspec.yaml).
+Start at the repository root. The Dart packages declare SDK ^3.6.0. Use a current stable Dart SDK and SQLite development libraries. App checks and releases use Flutter 3.47.7. The app requires Dart ^3.13.0 per [pubspec.yaml](apps/yujian/pubspec.yaml).
 
 ```bash
 bash scripts/check.sh

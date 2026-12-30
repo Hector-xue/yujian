@@ -76,9 +76,76 @@ class QueryResult {
   }
 }
 
+/// 一个月或一天的收支。笔数包含退款，能区分「没有记录」和「正好抵消」。
+class PeriodTotals {
+  int _income = 0;
+  int _expense = 0;
+  int _count = 0;
+
+  int get income => _income;
+  int get expense => _expense;
+  int get balance => income - expense;
+  int get count => _count;
+
+  void _add(bool isIncome, int signed) {
+    _count++;
+    if (isIncome) {
+      _income += signed;
+    } else {
+      _expense += signed;
+    }
+  }
+}
+
+/// 单个币种的统计。年度按月、月度按日，从 1 月或 1 日开始，空档保留。
+class PeriodStats {
+  final PeriodTotals total = PeriodTotals();
+  final List<PeriodTotals> buckets;
+  final List<QueryRow> expenseCategories;
+  final List<QueryRow> incomeCategories;
+
+  PeriodStats._(int length, this.expenseCategories, this.incomeCategories)
+      : buckets = List.generate(length, (_) => PeriodTotals());
+}
+
 class QueryEngine {
   final Ledger ledger;
   QueryEngine(this.ledger);
+
+  /// 月度统计与年度总结共用同一批已入账的收支。年度截至今天，月度沿用整月。
+  /// 使用与普通查询相同的本地日期和退款口径，一次取数，不逐月重读流水。
+  Map<String, PeriodStats> periodStats({required int year, int? month}) {
+    final first = DateTime.utc(year, month ?? 1);
+    final last = DateTime.utc(year, (month ?? 12) + 1, 0);
+    String date(DateTime d) => d.toIso8601String().substring(0, 10);
+    final today = _today();
+    final end = month == null && today.compareTo(date(last)) < 0 ? today : date(last);
+    if (end.compareTo(date(first)) < 0) return {};
+    final range = DateRange(date(first), end);
+    const query = QueryDsl(
+      types: [TransactionType.income, TransactionType.expense],
+      groupBy: GroupBy.category,
+      limit: 1 << 30, // 分类占比必须算全，不能截成前 20 项
+    );
+    final items = _select(query, range);
+    final expenses = _aggregate(query, items.where((i) => i.tx.type != TransactionType.income).toList());
+    final incomes = _aggregate(query, items.where((i) => i.tx.type == TransactionType.income).toList());
+    final result = <String, PeriodStats>{};
+    for (final item in items) {
+      final currency = item.tx.currency;
+      final stats = result.putIfAbsent(currency, () => PeriodStats._(
+        month == null ? 12 : last.day,
+        expenses.where((r) => r.currency == currency).toList(),
+        incomes.where((r) => r.currency == currency).toList(),
+      ));
+      final wall = item.tx.occurredAt.wall;
+      final index = (month == null ? wall.month : wall.day) - 1;
+      final isIncome = item.tx.type == TransactionType.income;
+      stats.total._add(isIncome, item.signed);
+      stats.buckets[index]._add(isIncome, item.signed);
+    }
+    return result;
+  }
 
   QueryResult run(QueryDsl q) {
     if (q.metric == Metric.balance) return _balances(q);
